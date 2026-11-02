@@ -1,0 +1,199 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Playfair+Display:wght@500;700&display=swap");
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+  background: url("marron.jpg") center / cover no-repeat fixed;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* Bannière : 3 zones (titre | menu | recherche + login) */
+.banniere {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  padding: 0.9rem 2rem;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* Titre à gauche */
+.gauche {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.titre {
+  font-family: "DM Serif Display", Georgia, "Times New Roman", serif;
+  font-size: 2.8rem;
+  font-weight: 400;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-decoration: none;
+  color: #c9751f;
+  background: linear-gradient(90deg, #e8962e 0%, #c9751f 50%, #8a3d17 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Menu au centre */
+.menu {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+}
+
+.menu a {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #4a2c1d;
+  text-decoration: none;
+  padding-bottom: 2px;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.menu a:hover {
+  color: #ff4d94;
+  border-color: #ff4d94;
+}
+
+/* Recherche + login à droite */
+.droite {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.recherche {
+  display: flex;
+  flex: 0 0 280px;
+  width: 280px;
+}
+
+.recherche input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 1.3rem;
+  font-size: 1.1rem;
+  border: 1px solid #d9c3b5;
+  border-right: none;
+  border-radius: 999px 0 0 999px;
+  background: #ffffff;
+}
+
+.recherche button {
+  padding: 0.75rem 1.2rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: #4a2c1d;
+  border: none;
+  border-radius: 0 999px 999px 0;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.recherche button:hover {
+  background: #2f1a10;
+}
+
+/* Bouton Log in : beige */
+.login {
+  padding: 0.75rem 1.4rem;
+  color: #4a2c1d;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  background: #e8d5b7;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+
+.login:hover {
+  background: #dcc39c;
+}
+
+/* Zone sous la bannière : image à droite, au milieu de la hauteur */
+.scene {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: calc(100vh - 90px);
+  padding: 1rem 3vw 1rem 1rem;
+}
+
+/* Image sans encadré, très grande */
+.chocolat {
+  display: block;
+  width: min(1000px, 60vw);
+  height: auto;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+
+/* Écrans moyens et téléphone : la bannière s'empile */
+@media (max-width: 1300px) {
+  .banniere {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 0.9rem 1rem;
+  }
+
+  .gauche {
+    justify-content: center;
+  }
+
+  .droite {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .scene {
+    min-height: 0;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .chocolat {
+    width: min(1000px, 92vw);
+  }
+}
+
+@media (max-width: 700px) {
+  .titre {
+    font-size: 2.2rem;
+  }
+
+  .menu {
+    gap: 1.5rem;
+  }
+
+  .menu a {
+    font-size: 1.2rem;
+  }
+
+  .recherche {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: 280px;
+  }
+}
