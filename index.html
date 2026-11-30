@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
+ <!--ce bloc là correspond à la langue de mon site, pour ma part c'est le français --> 
+ 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,18 +11,26 @@
 <body>
 
   <header class="banniere">
+     <!--ici sa correspond à la bannière en haut de mon site avec le nom des onglets-->
     <div class="gauche">
-      <a class="titre" href="#home">La Maison Sucrée</a>
+      <!--ici c'est l'endroit ou le nom de mon site est placée-->
+      <a class="titre" href="#home" data-vue="home">La Maison Sucrée</a>
+       <!-- ici quand on clique sur le nom sa nous redirige à l'accueil-->
     </div>
 
     <nav class="menu">
-      <a href="#home">Home</a>
-      <a href="#menu">Our Menu</a>
-      <a href="#contact">Contact Us</a>
+      <!--ici on va retrouver mon menu pour pouvoir avoir les différentes rubbriques-->
+      <a href="#home" data-vue="home">Home</a>
+      <!--sa c'est pour retourner à l'accueil-->
+      <a href="#menu" data-vue="menu">Our Menu</a>
+      <!--le lien vers le menu pour acceder à la carte du site-->
+      <a href="#contact" data-vue="contact">Contact Us</a>
+        <!--le lien vers la rubrique contact-->
     </nav>
 
     <div class="droite">
       <form class="recherche" role="search">
+          <!-- ici sa correspond à la barre de recherche pour rechercher-->
         <input type="search" placeholder="Search..." aria-label="Search">
         <button type="submit">Search</button>
       </form>
@@ -29,9 +39,359 @@
     </div>
   </header>
 
-  <section class="scene">
-    <img class="chocolat" src="chocolat%201.png" alt="Chocolat de La Maison Sucrée">
+  <!-- Vue 1 : page d'accueil (tarte de la semaine) -->
+  <section class="scene" id="home">
+
+    <div class="texte">
+       <!-- ici je présente les patisseries mise en avant cette semaine-->
+      <h2>Tarte de la semaine</h2>
+      <p>
+        Notre tarte au chocolat : une pâte sablée croustillante au beurre,
+        garnie d'une ganache onctueuse au chocolat noir 70 %, relevée d'une
+        pointe de fleur de sel. Fondante en bouche, intense sans être amère.
+        À savourer avec un café ou une boule de glace à la vanille.
+      </p>
+         <!-- ici je donne une description au visiteur pour qu'ils ne soient perdus-->
+    </div>
+     <!-- ici j'ai crée un carrousel pour montrer plusieurs photos de pâtisseries -->
+
+    <!-- Carrousel : flèche gauche | image | flèche droite -->
+    <div class="carrousel">
+      <button class="fleche" id="precedent" type="button" aria-label="Image précédente">&#10094;</button>
+
+      <div class="vue">
+        <img class="slide active" src="chocolat%201.png" alt="Tarte au chocolat">
+        <img class="slide rond" src="tarte%20citron.jpg" alt="Tarte au citron">
+        <img class="slide rond" src="tarte%203.jpg" alt="Tarte">
+        <img class="slide" src="tarte.jpg" alt="Tarte">
+        <img class="slide" src="video.png" alt="Vidéo">
+         <!-- ici j'ai crée un caroussel pour montrer nos patisseries phare de la semaine -->
+      </div>
+   <!-- ici les flèche sont là pour passer d'une photo à l'autre -->
+      <button class="fleche" id="suivant" type="button" aria-label="Image suivante">&#10095;</button>
+    </div>
+
   </section>
+
+  <!-- ici il y a la carte intéractif pour choisir ce que l'on souhaite prendre -->
+  <section class="page-carte" id="menu" hidden>
+    <h2>Notre carte</h2>
+    <p class="sous-titre">Composez votre commande, nous la préparons pour le retrait en boutique.</p>
+
+    <div class="filtres" id="filtres"></div>
+
+    <div class="carte-layout">
+
+      <!-- Liste des produits (remplie par le script) -->
+      <div class="produits" id="produits"></div>
+
+      <!-- Panier -->
+      <aside class="panier" aria-live="polite">
+        <h3>Ma commande</h3>
+
+        <p class="panier-vide" id="panier-vide">Votre commande est vide. Ajoutez des produits avec le bouton +.</p>
+        <ul class="panier-liste" id="panier-liste"></ul>
+
+        <div class="panier-total" id="panier-total" hidden>
+          <span>Total</span>
+          <strong id="total-prix">0,00 €</strong>
+        </div>
+
+        <form id="form-commande" hidden>
+          <label for="cmd-email">Votre adresse mail</label>
+          <input type="email" id="cmd-email" placeholder="vous@exemple.fr" required>
+
+          <label for="cmd-infos">Précisions (jour de retrait, allergies...)</label>
+          <textarea id="cmd-infos" rows="3" placeholder="Facultatif"></textarea>
+
+          <button type="submit" class="btn-commander">Passer la commande</button>
+          <button type="button" class="btn-vider" id="btn-vider">Vider la commande</button>
+          <p class="confirmation" id="cmd-confirmation" hidden>
+            Merci ! Votre messagerie s'est ouverte : il ne reste qu'à cliquer sur « Envoyer » dans celle-ci.
+          </p>
+        </form>
+      </aside>
+
+    </div>
+
+    <a class="lien-image" href="carte.jpg" target="_blank">Voir la carte en image</a>
+  </section>
+
+  <!-- ici on a la rubrique contact lorsqu'on clique sur l'onglet elle apparait -->
+  <section class="contact" id="contact" hidden>
+    <div class="carte-contact">
+      <h2>Contactez-nous</h2>
+      <p class="intro">Laissez-nous votre adresse mail et votre message, nous vous répondons rapidement.</p>
+         <!-- ici cette phrase est écrite pour expliquer qu'il faut laisser un message pour être recontacter -->
+
+      <form id="form-contact">
+        <label for="email">Votre adresse mail</label>
+        <input type="email" id="email" name="email" placeholder="vous@exemple.fr" required>
+             <!-- ici un petit espace pour que le visiteur puissent écrire son adresse mail-->
+
+        <label for="message">Votre message</label>
+        <textarea id="message" name="message" rows="6" placeholder="Écrivez votre message ici..." required></textarea>
+     <!-- ici cette zone est dédiée pour écrire un message concernant la commande -->
+        <button type="submit" class="envoyer">Envoyer</button>
+             <!-- ici le bouton envoye sert à envoye le message une fois écris-->
+        <p class="confirmation" id="confirmation" hidden>
+          Merci ! Votre messagerie s'est ouverte : il ne reste qu'à cliquer sur « Envoyer » dans celle-ci.
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Réseaux sociaux : remplacez les # par vos vrais liens -->
+  <div class="reseaux">
+         <!-- en bas à gauche il y a les réseaux sociaux pour être redigé sur ces derniers -->
+    <a href="#" aria-label="X (Twitter)">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/>
+      </svg>
+    </a>
+
+    <a href="#" aria-label="Facebook">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.8c0-.9.3-1.5 1.6-1.5h1.7V3.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.5V13h2.8v8h3.2z"/>
+      </svg>
+    </a>
+
+    <a href="#" aria-label="Instagram">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+      </svg>
+    </a>
+
+    <a href="#" aria-label="TikTok">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
+      </svg>
+    </a>
+  </div>
+
+  <script>
+    // Remplacez cette adresse par la vôtre : c'est là que les messages et commandes arriveront.
+    const ADRESSE_BOUTIQUE = "votre.email@exemple.fr";
+
+    // ---------- Changement de rubrique (Home / Our Menu / Contact Us) ----------
+    const vues = {
+      home: document.getElementById("home"),
+      menu: document.getElementById("menu"),
+      contact: document.getElementById("contact")
+           <!-- ici cela permet de passer d'une rubrique à l'autre -->
+    };
+     <!-- ici affiche la rubrique choisie sans pour autant afficher les autres -->
+    function montrer(nom) {
+      for (const cle in vues) {
+        vues[cle].hidden = (cle !== nom);
+      }
+      window.scrollTo(0, 0);
+    }
+
+    document.querySelectorAll("[data-vue]").forEach(function (lien) {
+      lien.addEventListener("click", function (e) {
+        e.preventDefault();
+        montrer(lien.dataset.vue);
+      });
+    });
+
+    // ---------- Formulaire de contact ----------
+    document.getElementById("form-contact").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      const message = document.getElementById("message").value;
+
+      const sujet = "Message depuis le site La Maison Sucrée";
+      const corps = "Adresse du visiteur : " + email + "\n\n" + message;
+
+      window.location.href =
+        "mailto:" + ADRESSE_BOUTIQUE +
+        "?subject=" + encodeURIComponent(sujet) +
+        "&body=" + encodeURIComponent(corps);
+
+      document.getElementById("confirmation").hidden = false;
+    });
+
+    // ---------- Carte interactive ----------
+    // MODIFIEZ ICI vos produits : categorie, nom, description, prix (en euros), icône.
+    const PRODUITS = [
+      { id: "tarte-choco",   cat: "Tartes",        nom: "Tarte au chocolat",        desc: "Ganache noire 70 %, fleur de sel",        prix: 4.50,  icone: "🍫" },
+      { id: "tarte-citron",  cat: "Tartes",        nom: "Tarte au citron",          desc: "Crème citron, meringue dorée",            prix: 4.20,  icone: "🍋" },
+      { id: "tarte-fraise",  cat: "Tartes",        nom: "Tarte aux fraises",        desc: "Crème pâtissière à la vanille",           prix: 4.80,  icone: "🍓" },
+      { id: "tarte-entiere", cat: "Tartes",        nom: "Tarte entière (6 parts)",  desc: "Au choix : chocolat, citron ou fraises",  prix: 24.00, icone: "🥧" },
+
+      { id: "croissant",     cat: "Viennoiseries", nom: "Croissant au beurre",      desc: "Pur beurre, feuilleté croustillant",      prix: 1.40,  icone: "🥐" },
+      { id: "pain-choco",    cat: "Viennoiseries", nom: "Pain au chocolat",         desc: "Deux barres de chocolat noir",            prix: 1.60,  icone: "🥐" },
+      { id: "chausson",      cat: "Viennoiseries", nom: "Chausson aux pommes",      desc: "Compote de pommes maison",                prix: 1.90,  icone: "🍎" },
+
+      { id: "eclair",        cat: "Gâteaux",       nom: "Éclair au chocolat",       desc: "Crème pâtissière au chocolat",            prix: 3.80,  icone: "🍫" },
+      { id: "cupcake",       cat: "Gâteaux",       nom: "Cupcake framboise",        desc: "Glaçage au beurre rose",                  prix: 3.50,  icone: "🧁" },
+      { id: "anniversaire",  cat: "Gâteaux",       nom: "Gâteau d'anniversaire",    desc: "6 parts, à commander 48 h à l'avance",    prix: 28.00, icone: "🎂" },
+
+      { id: "macarons-6",    cat: "Macarons",      nom: "Boîte de 6 macarons",      desc: "Assortiment de saveurs",                  prix: 10.00, icone: "🍬" },
+      { id: "macarons-12",   cat: "Macarons",      nom: "Boîte de 12 macarons",     desc: "Assortiment de saveurs",                  prix: 19.00, icone: "🍬" },
+
+      { id: "cafe",          cat: "Boissons",      nom: "Café",                     desc: "Expresso ou allongé",                     prix: 1.80,  icone: "☕" },
+      { id: "choco-chaud",   cat: "Boissons",      nom: "Chocolat chaud",           desc: "Chocolat fondu, crème fouettée",          prix: 3.50,  icone: "🍫" },
+      { id: "the",           cat: "Boissons",      nom: "Thé",                      desc: "Sélection de thés en vrac",               prix: 2.50,  icone: "🍵" }
+    ];
+
+    const CATEGORIES = ["Tout", "Tartes", "Viennoiseries", "Gâteaux", "Macarons", "Boissons"];
+
+    const panier = {};          // { idProduit: quantité }
+    let categorieActive = "Tout";
+
+    function euros(n) {
+      return n.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+    }
+
+    function trouver(id) {
+      return PRODUITS.find(function (p) { return p.id === id; });
+    }
+
+    function afficherFiltres() {
+      const zone = document.getElementById("filtres");
+      zone.innerHTML = CATEGORIES.map(function (c) {
+        return '<button type="button" class="filtre' + (c === categorieActive ? " actif" : "") +
+               '" data-cat="' + c + '">' + c + "</button>";
+      }).join("");
+    }
+
+    function afficherProduits() {
+      const zone = document.getElementById("produits");
+      const liste = PRODUITS.filter(function (p) {
+        return categorieActive === "Tout" || p.cat === categorieActive;
+      });
+
+      zone.innerHTML = liste.map(function (p) {
+        const q = panier[p.id] || 0;
+        return (
+          '<article class="produit">' +
+            '<div class="produit-icone" aria-hidden="true">' + p.icone + "</div>" +
+            '<h3>' + p.nom + "</h3>" +
+            '<p class="produit-desc">' + p.desc + "</p>" +
+            '<div class="produit-bas">' +
+              '<span class="produit-prix">' + euros(p.prix) + "</span>" +
+              '<div class="quantite">' +
+                '<button type="button" data-action="moins" data-id="' + p.id + '" aria-label="Retirer ' + p.nom + '">−</button>' +
+                '<span>' + q + "</span>" +
+                '<button type="button" data-action="plus" data-id="' + p.id + '" aria-label="Ajouter ' + p.nom + '">+</button>' +
+              "</div>" +
+            "</div>" +
+          "</article>"
+        );
+      }).join("");
+    }
+
+    function afficherPanier() {
+      const ids = Object.keys(panier).filter(function (id) { return panier[id] > 0; });
+      const liste = document.getElementById("panier-liste");
+      let total = 0;
+
+      liste.innerHTML = ids.map(function (id) {
+        const p = trouver(id);
+        const sousTotal = p.prix * panier[id];
+        total += sousTotal;
+        return '<li><span class="ligne-nom">' + panier[id] + " × " + p.nom + "</span>" +
+               '<span class="ligne-prix">' + euros(sousTotal) + "</span></li>";
+      }).join("");
+
+      const vide = ids.length === 0;
+      document.getElementById("panier-vide").hidden = !vide;
+      document.getElementById("panier-total").hidden = vide;
+      document.getElementById("form-commande").hidden = vide;
+      document.getElementById("total-prix").textContent = euros(total);
+    }
+
+    function changerQuantite(id, delta) {
+      const nouvelle = Math.max(0, (panier[id] || 0) + delta);
+      if (nouvelle === 0) { delete panier[id]; } else { panier[id] = nouvelle; }
+      document.getElementById("cmd-confirmation").hidden = true;
+      afficherProduits();
+      afficherPanier();
+    }
+
+    document.getElementById("filtres").addEventListener("click", function (e) {
+      const bouton = e.target.closest("[data-cat]");
+      if (!bouton) return;
+      categorieActive = bouton.dataset.cat;
+      afficherFiltres();
+      afficherProduits();
+    });
+
+    document.getElementById("produits").addEventListener("click", function (e) {
+      const bouton = e.target.closest("[data-action]");
+      if (!bouton) return;
+      changerQuantite(bouton.dataset.id, bouton.dataset.action === "plus" ? 1 : -1);
+    });
+
+    document.getElementById("btn-vider").addEventListener("click", function () {
+      for (const id in panier) { delete panier[id]; }
+      afficherProduits();
+      afficherPanier();
+    });
+
+    document.getElementById("form-commande").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const email = document.getElementById("cmd-email").value;
+      const infos = document.getElementById("cmd-infos").value;
+
+      let total = 0;
+      const lignes = Object.keys(panier).map(function (id) {
+        const p = trouver(id);
+        const sousTotal = p.prix * panier[id];
+        total += sousTotal;
+        return "- " + panier[id] + " x " + p.nom + " : " + euros(sousTotal);
+      });
+
+      const corps =
+        "Nouvelle commande\n\n" +
+        "Adresse du client : " + email + "\n\n" +
+        lignes.join("\n") + "\n\n" +
+        "Total : " + euros(total) +
+        (infos ? "\n\nPrécisions : " + infos : "");
+
+      window.location.href =
+        "mailto:" + ADRESSE_BOUTIQUE +
+        "?subject=" + encodeURIComponent("Commande depuis le site La Maison Sucrée") +
+        "&body=" + encodeURIComponent(corps);
+
+      document.getElementById("cmd-confirmation").hidden = false;
+    });
+
+    afficherFiltres();
+    afficherProduits();
+    afficherPanier();
+
+    // ---------- Carrousel ----------
+    const slides = document.querySelectorAll(".slide");
+    let index = 0;
+
+    function afficher(nouvelIndex) {
+      slides[index].classList.remove("active");
+      index = (nouvelIndex + slides.length) % slides.length;
+      slides[index].classList.add("active");
+    }
+
+    document.getElementById("precedent").addEventListener("click", function () {
+      afficher(index - 1);
+    });
+
+    document.getElementById("suivant").addEventListener("click", function () {
+      afficher(index + 1);
+    });
+
+    // Flèches du clavier (inactives quand on écrit dans un champ)
+    document.addEventListener("keydown", function (e) {
+      const balise = e.target.tagName;
+      if (balise === "INPUT" || balise === "TEXTAREA") return;
+      if (vues.home.hidden) return;
+      if (e.key === "ArrowLeft") afficher(index - 1);
+      if (e.key === "ArrowRight") afficher(index + 1);
+    });
+  </script>
 
 </body>
 </html>

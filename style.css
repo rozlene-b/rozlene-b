@@ -1,9 +1,14 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Playfair+Display:wght@500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Great+Vibes&family=Lora:ital,wght@0,500;0,600;1,500&family=Playfair+Display:wght@500;700&display=swap");
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+/* Fait respecter l'attribut « hidden » même quand un élément a un display défini */
+[hidden] {
+  display: none !important;
 }
 
 html {
@@ -28,7 +33,6 @@ body {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 }
 
-/* Titre à gauche */
 .gauche {
   display: flex;
   justify-content: flex-start;
@@ -48,7 +52,6 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
-/* Menu au centre */
 .menu {
   display: flex;
   justify-content: center;
@@ -72,7 +75,6 @@ body {
   border-color: #ff4d94;
 }
 
-/* Recherche + login à droite */
 .droite {
   display: flex;
   justify-content: flex-end;
@@ -113,7 +115,6 @@ body {
   background: #2f1a10;
 }
 
-/* Bouton Log in : beige */
 .login {
   padding: 0.75rem 1.4rem;
   color: #4a2c1d;
@@ -130,27 +131,523 @@ body {
   background: #dcc39c;
 }
 
-/* Zone sous la bannière : image à droite, au milieu de la hauteur */
+/* Zone sous la bannière : texte au milieu, carrousel à droite */
 .scene {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  gap: 2vw;
   min-height: calc(100vh - 90px);
-  padding: 1rem 3vw 1rem 1rem;
+  padding: 1rem 6rem 2rem 3vw;
 }
 
-/* Image sans encadré, très grande */
-.chocolat {
-  display: block;
-  width: min(1000px, 60vw);
-  height: auto;
+/* Texte centré dans l'espace libre */
+.texte {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  color: #fff6e6;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* Titre « Tarte de la semaine » : police manuscrite élégante */
+.texte h2 {
+  font-family: "Great Vibes", "Brush Script MT", cursive;
+  font-size: clamp(2.6rem, 5vw, 4.8rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: #f2c27a;
+  margin-bottom: 1rem;
+}
+
+/* Description : Lora, douce et lisible */
+.texte p {
+  max-width: 540px;
+  margin: 0 auto;
+  font-family: "Lora", Georgia, "Times New Roman", serif;
+  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.75;
+}
+
+/* Carrousel : flèche | image | flèche */
+.carrousel {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex: 0 0 auto;
+}
+
+/* Fenêtre de l'image : taille fixe pour que rien ne bouge au changement */
+.vue {
+  position: relative;
+  width: min(1000px, 46vw);
+  height: calc(100vh - 220px);
+  min-height: 320px;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Images rondes (tarte au citron et tarte 3) : même taille, même style.
+   height règle la taille des cercles (50% = plus petit, 85% = plus grand). */
+.slide.rond {
+  inset: 0;
+  margin: auto;
+  width: auto;
+  height: 60%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 6px solid #e8d5b7;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+/* Flèches rondes, beiges comme le bouton Log in */
+.fleche {
+  flex: 0 0 auto;
+  width: 54px;
+  height: 54px;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: #4a2c1d;
+  background: #e8d5b7;
   border: none;
-  border-radius: 0;
-  box-shadow: none;
-  background: none;
+  border-radius: 50%;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
 }
 
-/* Écrans moyens et téléphone : la bannière s'empile */
+.fleche:hover {
+  color: #ffffff;
+  background: #ff4d94;
+  transform: scale(1.08);
+}
+
+/* ---------- Page « Our Menu » : carte interactive ---------- */
+.page-carte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 6rem 2.5rem 2rem;
+}
+
+.page-carte h2 {
+  font-family: "Great Vibes", "Brush Script MT", cursive;
+  font-size: clamp(2.6rem, 5vw, 4.8rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: #f2c27a;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.sous-titre {
+  font-family: "Lora", Georgia, "Times New Roman", serif;
+  text-align: center;
+  color: #fff6e6;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* Boutons de catégories */
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0.5rem 0 0.8rem;
+}
+
+.filtre {
+  padding: 0.55rem 1.3rem;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #4a2c1d;
+  background: #e8d5b7;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.filtre:hover {
+  background: #dcc39c;
+}
+
+.filtre.actif {
+  color: #ffffff;
+  background: #ff4d94;
+}
+
+/* Produits à gauche, panier à droite */
+.carte-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  align-items: start;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1200px;
+}
+
+.produits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.produit {
+  display: flex;
+  flex-direction: column;
+  padding: 1.2rem;
+  background: rgba(243, 231, 211, 0.96);
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.produit-icone {
+  font-size: 2.6rem;
+  line-height: 1;
+  margin-bottom: 0.4rem;
+}
+
+.produit h3 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.2rem;
+  color: #4a2c1d;
+  margin-bottom: 0.2rem;
+}
+
+.produit-desc {
+  flex: 1;
+  font-family: "Lora", Georgia, serif;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #6b4a3a;
+  margin-bottom: 0.8rem;
+}
+
+.produit-bas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.produit-prix {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #c9751f;
+}
+
+.quantite {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.quantite button {
+  width: 34px;
+  height: 34px;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: #4a2c1d;
+  background: #e8d5b7;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.quantite button:hover {
+  color: #ffffff;
+  background: #ff4d94;
+}
+
+.quantite span {
+  min-width: 1.2rem;
+  text-align: center;
+  font-weight: 700;
+  color: #4a2c1d;
+}
+
+/* Panier */
+.panier {
+  position: sticky;
+  top: 1rem;
+  padding: 1.5rem;
+  background: rgba(243, 231, 211, 0.97);
+  border-radius: 18px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+}
+
+.panier h3 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.5rem;
+  color: #4a2c1d;
+  margin-bottom: 0.8rem;
+}
+
+.panier-vide {
+  font-family: "Lora", Georgia, serif;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #6b4a3a;
+}
+
+.panier-liste {
+  list-style: none;
+}
+
+.panier-liste li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px dashed #d9c3b5;
+  font-family: "Lora", Georgia, serif;
+  font-size: 0.95rem;
+  color: #3b2519;
+}
+
+.ligne-prix {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.panier-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0.9rem 0 1rem;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.3rem;
+  color: #4a2c1d;
+}
+
+.panier-total strong {
+  color: #c9751f;
+}
+
+.panier form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.panier label {
+  margin-top: 0.4rem;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #4a2c1d;
+}
+
+.panier input,
+.panier textarea {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  font-family: "Lora", Georgia, serif;
+  font-size: 0.95rem;
+  color: #3b2519;
+  background: #ffffff;
+  border: 1px solid #d9c3b5;
+  border-radius: 10px;
+  resize: vertical;
+}
+
+.panier input:focus,
+.panier textarea:focus {
+  outline: 3px solid #ff4d94;
+  outline-offset: 1px;
+}
+
+.btn-commander {
+  margin-top: 0.9rem;
+  padding: 0.8rem 1.2rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: #4a2c1d;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-commander:hover {
+  background: #ff4d94;
+}
+
+.btn-vider {
+  padding: 0.5rem;
+  font-size: 0.9rem;
+  color: #6b4a3a;
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.btn-vider:hover {
+  color: #ff4d94;
+}
+
+.lien-image {
+  margin-top: 0.5rem;
+  font-family: "Lora", Georgia, serif;
+  font-size: 0.95rem;
+  color: #fff6e6;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.lien-image:hover {
+  color: #f2c27a;
+}
+
+/* ---------- Rubrique Contact ---------- */
+.contact {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 90px);
+  padding: 2rem 6rem 2rem 2rem;
+}
+
+.carte-contact {
+  width: 100%;
+  max-width: 620px;
+  padding: 2.5rem;
+  background: rgba(243, 231, 211, 0.96);
+  border-radius: 24px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
+}
+
+.carte-contact h2 {
+  font-family: "Great Vibes", "Brush Script MT", cursive;
+  font-size: clamp(2.6rem, 5vw, 3.8rem);
+  font-weight: 400;
+  line-height: 1.1;
+  text-align: center;
+  color: #c9751f;
+  margin-bottom: 0.5rem;
+}
+
+.carte-contact .intro {
+  font-family: "Lora", Georgia, "Times New Roman", serif;
+  text-align: center;
+  color: #4a2c1d;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.carte-contact form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.carte-contact label {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  color: #4a2c1d;
+  margin-top: 0.6rem;
+}
+
+.carte-contact input,
+.carte-contact textarea {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  font-family: "Lora", Georgia, serif;
+  font-size: 1.05rem;
+  color: #3b2519;
+  background: #ffffff;
+  border: 1px solid #d9c3b5;
+  border-radius: 12px;
+  resize: vertical;
+}
+
+.carte-contact input:focus,
+.carte-contact textarea:focus {
+  outline: 3px solid #ff4d94;
+  outline-offset: 1px;
+}
+
+.envoyer {
+  align-self: center;
+  margin-top: 1.2rem;
+  padding: 0.85rem 2.4rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: #4a2c1d;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.envoyer:hover {
+  background: #ff4d94;
+}
+
+.confirmation {
+  margin-top: 1rem;
+  text-align: center;
+  font-family: "Lora", Georgia, serif;
+  color: #2f6b3a;
+  font-weight: 600;
+}
+
+/* Logos des réseaux sociaux : en colonne, en bas à droite de la page */
+.reseaux {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.reseaux a {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  color: #4a2c1d;
+  background: #e8d5b7;
+  border-radius: 50%;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.reseaux a:hover {
+  color: #ffffff;
+  background: #ff4d94;
+  transform: translateX(-3px);
+}
+
+.reseaux svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Bannière empilée sur écrans moyens */
 @media (max-width: 1300px) {
   .banniere {
     grid-template-columns: 1fr;
@@ -167,33 +664,18 @@ body {
     justify-content: center;
   }
 
+  .scene,
+  .contact {
+    min-height: calc(100vh - 220px);
+  }
+
+  .vue {
+    height: calc(100vh - 360px);
+  }
+}
+
+/* Petits écrans : tout s'empile, logos en colonne centrée en bas de page */
+@media (max-width: 900px) {
   .scene {
+    flex-direction: column;
     min-height: 0;
-    justify-content: center;
-    padding: 2rem 1rem;
-  }
-
-  .chocolat {
-    width: min(1000px, 92vw);
-  }
-}
-
-@media (max-width: 700px) {
-  .titre {
-    font-size: 2.2rem;
-  }
-
-  .menu {
-    gap: 1.5rem;
-  }
-
-  .menu a {
-    font-size: 1.2rem;
-  }
-
-  .recherche {
-    flex: 1 1 auto;
-    width: auto;
-    max-width: 280px;
-  }
-}
