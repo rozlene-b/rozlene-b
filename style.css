@@ -55,7 +55,7 @@ body {
 .menu {
   display: flex;
   justify-content: center;
-  gap: 3rem;
+  gap: 2.2rem;
 }
 
 .menu a {
@@ -246,7 +246,8 @@ body {
   padding: 1.5rem 6rem 2.5rem 2rem;
 }
 
-.page-carte h2 {
+.page-carte h2,
+.page-roue h2 {
   font-family: "Great Vibes", "Brush Script MT", cursive;
   font-size: clamp(2.6rem, 5vw, 4.8rem);
   font-weight: 400;
@@ -647,8 +648,178 @@ body {
   height: 22px;
 }
 
+/* ---------- Rubrique « Promo Wheel » : la roue promotionnelle ---------- */
+.page-roue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 6rem 2.5rem 2rem;
+}
+
+.roue-cadre {
+  position: relative;
+  width: min(460px, 80vw);
+  margin-top: 1.2rem;
+}
+
+.roue-cadre canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.55);
+}
+
+/* Flèche rose fixe en haut : elle indique le lot gagné */
+.roue-pointeur {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  width: 0;
+  height: 0;
+  border-left: 18px solid transparent;
+  border-right: 18px solid transparent;
+  border-top: 36px solid #ff4d94;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+}
+
+/* Bouton au centre de la roue */
+.roue-centre {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: 92px;
+  height: 92px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: #4a2c1d;
+  border: 6px solid #f2c27a;
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.roue-centre:hover:not(:disabled) {
+  background: #ff4d94;
+}
+
+.roue-centre:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+/* Carte de résultat sous la roue */
+.roue-resultat {
+  width: 100%;
+  max-width: 460px;
+  margin-top: 1rem;
+  padding: 1.5rem;
+  text-align: center;
+  background: rgba(243, 231, 211, 0.96);
+  border-radius: 18px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+}
+
+.roue-lot {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #4a2c1d;
+  margin-bottom: 0.6rem;
+}
+
+.roue-code {
+  font-family: "Lora", Georgia, serif;
+  color: #4a2c1d;
+  margin-bottom: 0.6rem;
+}
+
+.roue-code strong {
+  font-size: 1.3rem;
+  letter-spacing: 0.08em;
+  color: #c9751f;
+}
+
+.roue-info {
+  font-family: "Lora", Georgia, serif;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #6b4a3a;
+  margin-bottom: 1rem;
+}
+
+.btn-roue {
+  display: inline-block;
+  padding: 0.75rem 1.8rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration: none;
+  background: #4a2c1d;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+
+.btn-roue:hover {
+  background: #ff4d94;
+}
+
+/* Ligne de promotion dans le panier */
+.panier-liste li.ligne-promo {
+  font-weight: 600;
+  color: #2f6b3a;
+}
+
+/* ---------- Pâtisseries qui défilent sur toute la page ---------- */
+.patisseries {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;   /* on peut cliquer à travers */
+  z-index: 0;
+}
+
+.patisseries span {
+  position: absolute;
+  top: -60px;
+  opacity: 0.55;          /* 0.2 = discret, 0.9 = très visible */
+  user-select: none;
+  will-change: transform;
+  animation: chute linear infinite;
+}
+
+@keyframes chute {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to   { transform: translate3d(var(--derive), 120vh, 0) rotate(var(--tour)); }
+}
+
+/* Le contenu passe devant les pâtisseries */
+.banniere,
+.scene,
+.page-carte,
+.page-roue,
+.contact {
+  position: relative;
+  z-index: 1;
+}
+
+/* Respecte les personnes qui désactivent les animations */
+@media (prefers-reduced-motion: reduce) {
+  .patisseries {
+    display: none;
+  }
+}
+
 /* Bannière empilée sur écrans moyens */
-@media (max-width: 1300px) {
+@media (max-width: 1450px) {
   .banniere {
     grid-template-columns: 1fr;
     justify-items: center;
@@ -674,8 +845,102 @@ body {
   }
 }
 
-/* Petits écrans : tout s'empile, logos en colonne centrée en bas de page */
+/* Petits écrans : tout s'empile, logos en ligne centrée en bas de page */
 @media (max-width: 900px) {
   .scene {
     flex-direction: column;
     min-height: 0;
+    padding: 1rem;
+    gap: 1.5rem;
+  }
+
+  .texte {
+    flex: none;
+    width: 100%;
+  }
+
+  .carrousel {
+    width: 100%;
+    gap: 0.5rem;
+  }
+
+  .vue {
+    flex: 1;
+    width: auto;
+    height: 70vw;
+    min-height: 260px;
+  }
+
+  .fleche {
+    width: 44px;
+    height: 44px;
+    font-size: 1.1rem;
+  }
+
+  .titre {
+    font-size: 2.2rem;
+  }
+
+  .menu {
+    gap: 1.2rem;
+    flex-wrap: wrap;
+  }
+
+  .menu a {
+    font-size: 1.15rem;
+  }
+
+  .droite {
+    flex-direction: column;
+  }
+
+  .recherche {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .page-carte {
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  .carte-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .panier {
+    position: static;
+  }
+
+  .contact {
+    min-height: 0;
+    padding: 1.5rem 1rem;
+  }
+
+  .carte-contact {
+    padding: 1.5rem;
+  }
+
+  .reseaux {
+    position: static;
+    flex-direction: row;
+    justify-content: center;
+    padding: 1.5rem 0 2rem;
+  }
+
+  .reseaux a:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (max-width: 900px) {
+  .page-roue {
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  .roue-centre {
+    width: 76px;
+    height: 76px;
+    font-size: 0.8rem;
+  }
+}

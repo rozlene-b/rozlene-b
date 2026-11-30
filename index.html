@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
- <!--ce bloc là correspond à la langue de mon site, pour ma part c'est le français --> 
- 
+ <!--ce bloc là correspond à la langue de mon site, pour ma part c'est le français -->
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24,6 +24,8 @@
       <!--sa c'est pour retourner à l'accueil-->
       <a href="#menu" data-vue="menu">Our Menu</a>
       <!--le lien vers le menu pour acceder à la carte du site-->
+      <a href="#roue" data-vue="roue">Promo Wheel</a>
+      <!--le lien vers la roue promotionnelle-->
       <a href="#contact" data-vue="contact">Contact Us</a>
         <!--le lien vers la rubrique contact-->
     </nav>
@@ -117,6 +119,26 @@
     <a class="lien-image" href="carte.jpg" target="_blank">Voir la carte en image</a>
   </section>
 
+  <!-- La roue promotionnelle (cachée tant qu'on ne clique pas sur Promo Wheel) -->
+  <section class="page-roue" id="roue" hidden>
+    <h2>La roue promo</h2>
+    <p class="sous-titre">Tentez votre chance : un tour par jour, et un lot à la clé !</p>
+
+    <div class="roue-cadre">
+      <div class="roue-pointeur" aria-hidden="true"></div>
+      <canvas id="roue-canvas" width="600" height="600" role="img" aria-label="Roue des promotions"></canvas>
+      <button type="button" class="roue-centre" id="roue-bouton">TOURNER</button>
+    </div>
+
+    <!-- Résultat affiché après le tour de roue -->
+    <div class="roue-resultat" id="roue-resultat" aria-live="polite" hidden>
+      <p class="roue-lot" id="roue-lot"></p>
+      <p class="roue-code" id="roue-code" hidden>Votre code : <strong id="roue-code-valeur"></strong></p>
+      <p class="roue-info" id="roue-info"></p>
+      <a class="btn-roue" href="#menu" data-vue="menu">Voir la carte</a>
+    </div>
+  </section>
+
   <!-- ici on a la rubrique contact lorsqu'on clique sur l'onglet elle apparait -->
   <section class="contact" id="contact" hidden>
     <div class="carte-contact">
@@ -175,14 +197,15 @@
     // Remplacez cette adresse par la vôtre : c'est là que les messages et commandes arriveront.
     const ADRESSE_BOUTIQUE = "votre.email@exemple.fr";
 
-    // ---------- Changement de rubrique (Home / Our Menu / Contact Us) ----------
+    // ---------- Changement de rubrique (Home / Our Menu / Promo Wheel / Contact Us) ----------
     const vues = {
       home: document.getElementById("home"),
       menu: document.getElementById("menu"),
+      roue: document.getElementById("roue"),
       contact: document.getElementById("contact")
-           <!-- ici cela permet de passer d'une rubrique à l'autre -->
+      // ici cela permet de passer d'une rubrique à l'autre
     };
-     <!-- ici affiche la rubrique choisie sans pour autant afficher les autres -->
+    // ici affiche la rubrique choisie sans pour autant afficher les autres
     function montrer(nom) {
       for (const cle in vues) {
         vues[cle].hidden = (cle !== nom);
@@ -241,6 +264,7 @@
     const CATEGORIES = ["Tout", "Tartes", "Viennoiseries", "Gâteaux", "Macarons", "Boissons"];
 
     const panier = {};          // { idProduit: quantité }
+    let promo = null;           // lot gagné à la roue (appliqué à la commande)
     let categorieActive = "Tout";
 
     function euros(n) {
@@ -285,24 +309,45 @@
       }).join("");
     }
 
-    function afficherPanier() {
+    // Calcule les lignes et le total de la commande, promo de la roue comprise
+    function calculer() {
       const ids = Object.keys(panier).filter(function (id) { return panier[id] > 0; });
-      const liste = document.getElementById("panier-liste");
-      let total = 0;
+      const lignes = [];
+      let sousTotal = 0;
 
-      liste.innerHTML = ids.map(function (id) {
+      ids.forEach(function (id) {
         const p = trouver(id);
-        const sousTotal = p.prix * panier[id];
-        total += sousTotal;
-        return '<li><span class="ligne-nom">' + panier[id] + " × " + p.nom + "</span>" +
-               '<span class="ligne-prix">' + euros(sousTotal) + "</span></li>";
+        const prix = p.prix * panier[id];
+        sousTotal += prix;
+        lignes.push({ texte: panier[id] + " × " + p.nom, prix: prix, promo: false });
+      });
+
+      let total = sousTotal;
+      if (promo && ids.length > 0) {
+        if (promo.type === "pct") {
+          const remise = sousTotal * promo.valeur / 100;
+          total = sousTotal - remise;
+          lignes.push({ texte: "Promo roue (" + promo.label + ")", prix: -remise, promo: true });
+        } else if (promo.type === "offert") {
+          lignes.push({ texte: "1 × " + trouver(promo.id).nom + " (offert)", prix: 0, promo: true });
+        }
+      }
+
+      return { vide: ids.length === 0, lignes: lignes, total: total };
+    }
+
+    function afficherPanier() {
+      const c = calculer();
+
+      document.getElementById("panier-liste").innerHTML = c.lignes.map(function (l) {
+        return '<li' + (l.promo ? ' class="ligne-promo"' : "") + '><span class="ligne-nom">' + l.texte + "</span>" +
+               '<span class="ligne-prix">' + euros(l.prix) + "</span></li>";
       }).join("");
 
-      const vide = ids.length === 0;
-      document.getElementById("panier-vide").hidden = !vide;
-      document.getElementById("panier-total").hidden = vide;
-      document.getElementById("form-commande").hidden = vide;
-      document.getElementById("total-prix").textContent = euros(total);
+      document.getElementById("panier-vide").hidden = !c.vide;
+      document.getElementById("panier-total").hidden = c.vide;
+      document.getElementById("form-commande").hidden = c.vide;
+      document.getElementById("total-prix").textContent = euros(c.total);
     }
 
     function changerQuantite(id, delta) {
@@ -338,19 +383,17 @@
       const email = document.getElementById("cmd-email").value;
       const infos = document.getElementById("cmd-infos").value;
 
-      let total = 0;
-      const lignes = Object.keys(panier).map(function (id) {
-        const p = trouver(id);
-        const sousTotal = p.prix * panier[id];
-        total += sousTotal;
-        return "- " + panier[id] + " x " + p.nom + " : " + euros(sousTotal);
+      const c = calculer();
+      const lignes = c.lignes.map(function (l) {
+        return "- " + l.texte + " : " + euros(l.prix);
       });
 
       const corps =
         "Nouvelle commande\n\n" +
         "Adresse du client : " + email + "\n\n" +
         lignes.join("\n") + "\n\n" +
-        "Total : " + euros(total) +
+        "Total : " + euros(c.total) +
+        (promo && promo.type !== "rien" ? "\n\nCode promo de la roue : " + promo.code + " (" + promo.label + ")" : "") +
         (infos ? "\n\nPrécisions : " + infos : "");
 
       window.location.href =
@@ -366,19 +409,20 @@
     afficherPanier();
 
     // ---------- Carrousel ----------
+    // Ce bloc me permet de faire fonctionner le carrousel, le faire défiler
     const slides = document.querySelectorAll(".slide");
     let index = 0;
-
+    // ici cela va me permettre de pivoter d'une image à l'autre
     function afficher(nouvelIndex) {
       slides[index].classList.remove("active");
       index = (nouvelIndex + slides.length) % slides.length;
       slides[index].classList.add("active");
     }
-
+    // ici quand je clique sur la flèche gauche, je reviens à la photo précédente.
     document.getElementById("precedent").addEventListener("click", function () {
       afficher(index - 1);
     });
-
+    // ici quand je clique sur la flèche droite, je passe à la photo suivante.
     document.getElementById("suivant").addEventListener("click", function () {
       afficher(index + 1);
     });
@@ -391,6 +435,201 @@
       if (e.key === "ArrowLeft") afficher(index - 1);
       if (e.key === "ArrowRight") afficher(index + 1);
     });
+
+    // ---------- Roue promotionnelle ----------
+    // MODIFIEZ ICI les lots de la roue :
+    //   label  = texte affiché sur la roue
+    //   type   = "pct" (réduction), "offert" (produit offert) ou "rien" (perdu)
+    //   valeur = pourcentage de réduction (type "pct")
+    //   id     = identifiant du produit offert, voir PRODUITS (type "offert")
+    //   poids  = plus il est grand, plus le lot sort souvent
+    const UN_TOUR_PAR_JOUR = true;     // mettre false pour tester sans limite
+    const LOTS = [
+      { label: "-10 %",            type: "pct",    valeur: 10, poids: 18 },
+      { label: "Café offert",      type: "offert", id: "cafe",      poids: 14 },
+      { label: "-5 %",             type: "pct",    valeur: 5,  poids: 25 },
+      { label: "Perdu",            type: "rien",   poids: 15 },
+      { label: "Croissant offert", type: "offert", id: "croissant", poids: 12 },
+      { label: "-15 %",            type: "pct",    valeur: 15, poids: 8 },
+      { label: "Éclair offert",    type: "offert", id: "eclair",    poids: 5 },
+      { label: "-20 %",            type: "pct",    valeur: 20, poids: 3 }
+    ];
+    const COULEURS_ROUE = ["#4a2c1d", "#e8d5b7", "#c9751f", "#ff4d94"];
+    const CLE_ROUE = "maison-sucree-roue";
+
+    const canvasRoue = document.getElementById("roue-canvas");
+    const ctxRoue = canvasRoue.getContext("2d");
+    const boutonRoue = document.getElementById("roue-bouton");
+    const SEGMENT = 360 / LOTS.length;
+    let rotationRoue = 0;
+    let roueEnCours = false;
+
+    // Dessine la roue avec ses lots
+    function dessinerRoue() {
+      const c = canvasRoue.width / 2;
+      const angle = (2 * Math.PI) / LOTS.length;
+      ctxRoue.clearRect(0, 0, canvasRoue.width, canvasRoue.height);
+
+      LOTS.forEach(function (lot, i) {
+        const debut = -Math.PI / 2 + i * angle;
+
+        ctxRoue.beginPath();
+        ctxRoue.moveTo(c, c);
+        ctxRoue.arc(c, c, c - 8, debut, debut + angle);
+        ctxRoue.closePath();
+        ctxRoue.fillStyle = COULEURS_ROUE[i % COULEURS_ROUE.length];
+        ctxRoue.fill();
+        ctxRoue.lineWidth = 3;
+        ctxRoue.strokeStyle = "#fff6e6";
+        ctxRoue.stroke();
+
+        ctxRoue.save();
+        ctxRoue.translate(c, c);
+        ctxRoue.rotate(debut + angle / 2);
+        ctxRoue.textAlign = "right";
+        ctxRoue.textBaseline = "middle";
+        ctxRoue.fillStyle = (i % COULEURS_ROUE.length === 1) ? "#4a2c1d" : "#ffffff";
+        ctxRoue.font = 'bold 26px "Playfair Display", Georgia, serif';
+        ctxRoue.fillText(lot.label, c - 40, 0);
+        ctxRoue.restore();
+      });
+
+      ctxRoue.beginPath();
+      ctxRoue.arc(c, c, c - 8, 0, 2 * Math.PI);
+      ctxRoue.lineWidth = 12;
+      ctxRoue.strokeStyle = "#f2c27a";
+      ctxRoue.stroke();
+    }
+
+    // Tirage au sort selon le poids de chaque lot
+    function tirerLot() {
+      const somme = LOTS.reduce(function (s, l) { return s + l.poids; }, 0);
+      let r = Math.random() * somme;
+      for (let i = 0; i < LOTS.length; i++) {
+        r -= LOTS[i].poids;
+        if (r < 0) return i;
+      }
+      return 0;
+    }
+
+    // Mémorise le tour du jour (sur cet appareil)
+    function lireTirage() {
+      try {
+        const d = JSON.parse(localStorage.getItem(CLE_ROUE));
+        if (d && d.date === new Date().toDateString()) return d;
+      } catch (e) {}
+      return null;
+    }
+
+    function sauverTirage(index, code) {
+      try {
+        localStorage.setItem(CLE_ROUE, JSON.stringify({ date: new Date().toDateString(), index: index, code: code }));
+      } catch (e) {}
+    }
+
+    // Affiche le lot gagné sous la roue
+    function afficherResultat(lot, code) {
+      document.getElementById("roue-resultat").hidden = false;
+      const codeZone = document.getElementById("roue-code");
+      const info = document.getElementById("roue-info");
+
+      if (lot.type === "rien") {
+        document.getElementById("roue-lot").textContent = "Dommage, pas de chance cette fois !";
+        codeZone.hidden = true;
+        info.textContent = "Revenez demain pour retenter votre chance.";
+        return;
+      }
+
+      document.getElementById("roue-lot").textContent =
+        lot.type === "pct"
+          ? "Bravo ! " + lot.label + " sur votre commande"
+          : "Bravo ! " + trouver(lot.id).nom + " offert(e)";
+      document.getElementById("roue-code-valeur").textContent = code;
+      codeZone.hidden = false;
+      info.textContent = "Votre lot s'applique automatiquement dans « Ma commande ». Ce code est ajouté à votre mail de commande.";
+    }
+
+    // Fin du tour : on enregistre le lot et on l'applique au panier
+    function terminerTour(index) {
+      const code = "MS-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      promo = { label: LOTS[index].label, type: LOTS[index].type, valeur: LOTS[index].valeur, id: LOTS[index].id, code: code };
+      sauverTirage(index, code);
+      afficherResultat(LOTS[index], code);
+      afficherPanier();
+      roueEnCours = false;
+      if (UN_TOUR_PAR_JOUR) {
+        boutonRoue.textContent = "À demain !";
+      } else {
+        boutonRoue.disabled = false;
+        boutonRoue.textContent = "REJOUER";
+      }
+    }
+
+    // Lance la roue
+    function tournerRoue() {
+      if (roueEnCours) return;
+      if (UN_TOUR_PAR_JOUR && lireTirage()) return;
+
+      roueEnCours = true;
+      boutonRoue.disabled = true;
+      document.getElementById("roue-resultat").hidden = true;
+
+      const index = tirerLot();
+      const decalage = (Math.random() - 0.5) * SEGMENT * 0.7;           // ne tombe pas toujours au centre
+      const cible = 360 - (index + 0.5) * SEGMENT + decalage;
+      rotationRoue = rotationRoue - (rotationRoue % 360) + 360 * 6 + cible;
+
+      const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const duree = reduit ? 600 : 5500;
+      canvasRoue.style.transition = "transform " + duree + "ms cubic-bezier(0.12, 0.65, 0.12, 1)";
+      canvasRoue.style.transform = "rotate(" + rotationRoue + "deg)";
+
+      setTimeout(function () { terminerTour(index); }, duree + 100);
+    }
+
+    boutonRoue.addEventListener("click", tournerRoue);
+
+    dessinerRoue();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(dessinerRoue);   // redessine quand les polices sont chargées
+    }
+
+    // Si le visiteur a déjà joué aujourd'hui : on affiche son lot et on bloque la roue
+    const dejaJoue = UN_TOUR_PAR_JOUR ? lireTirage() : null;
+    if (dejaJoue && LOTS[dejaJoue.index]) {
+      const lot = LOTS[dejaJoue.index];
+      promo = { label: lot.label, type: lot.type, valeur: lot.valeur, id: lot.id, code: dejaJoue.code };
+      rotationRoue = 360 - (dejaJoue.index + 0.5) * SEGMENT;
+      canvasRoue.style.transform = "rotate(" + rotationRoue + "deg)";
+      afficherResultat(lot, dejaJoue.code);
+      afficherPanier();
+      boutonRoue.disabled = true;
+      boutonRoue.textContent = "À demain !";
+    }
+
+    // ---------- Pâtisseries qui défilent sur toute la page ----------
+    (function () {
+      const ICONES = ["🍰", "🧁", "🥐", "🍩", "🍪", "🥧", "🍮", "🍫", "🍓", "🎂", "🍬", "☕"];
+      const NOMBRE = window.innerWidth < 700 ? 12 : 22;   // moins de pâtisseries sur mobile
+
+      const zone = document.createElement("div");
+      zone.className = "patisseries";
+      zone.setAttribute("aria-hidden", "true");
+
+      for (let i = 0; i < NOMBRE; i++) {
+        const s = document.createElement("span");
+        s.textContent = ICONES[Math.floor(Math.random() * ICONES.length)];
+        s.style.left = Math.random() * 100 + "%";
+        s.style.fontSize = (18 + Math.random() * 26) + "px";                  // taille : 18 à 44 px
+        s.style.animationDuration = (12 + Math.random() * 14) + "s";          // vitesse : 12 à 26 s
+        s.style.animationDelay = (-Math.random() * 26) + "s";                 // départs décalés
+        s.style.setProperty("--derive", (Math.random() * 160 - 80) + "px");   // léger vent
+        s.style.setProperty("--tour", (Math.random() * 720 - 360) + "deg");   // rotation
+        zone.appendChild(s);
+      }
+
+      document.body.prepend(zone);
+    })();
   </script>
 
 </body>
